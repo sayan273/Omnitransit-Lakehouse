@@ -1,0 +1,9 @@
+.venv/
+__pycache__/
+*.pyc
+lake_data/
+.env
+.env.*
+.test_lake_*/
+.pytest_cache/
+*.pt

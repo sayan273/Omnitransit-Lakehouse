@@ -1,0 +1,13 @@
+lake_data/
+__pycache__/
+*.pyc
+.venv/
+node_modules/
+.next/
+.env
+.env.local
+
+.test_lake_*/
+backend/.test_lake_*/
+*.pt
+.pytest_cache/

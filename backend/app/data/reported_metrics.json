@@ -1,0 +1,149 @@
+{
+  "_note": "Every section below is copied verbatim from the three submitted B.Tech reports (Module I, Module II, Joint) and tagged source='empirical_report'. Do not edit numbers here without a report to cite. 'null' means the report does not give that figure.",
+  "meta": {
+    "source": "empirical_report",
+    "reports": [
+      {"id": "module1", "module": "I", "author": "Priyanshi Saha", "roll": "23013001614", "title": "Module I - Delta Lake medallion lakehouse, Z-Order compaction, Arrow ETL"},
+      {"id": "module2", "module": "II", "author": "Sayan Bose", "roll": "23013002155", "title": "Module II - YOLOv8 perception, DPR + Qdrant HNSW, BART RAG-Token, LangGraph agent"},
+      {"id": "joint", "module": "joint", "author": "Priyanshi Saha & Sayan Bose", "roll": "23013001614 / 23013002155", "title": "Joint platform report"}
+    ]
+  },
+
+  "zorder_compaction": {
+    "source": "empirical_report",
+    "module": "I",
+    "title": "Z-Order small-file compaction (15-minute cycle)",
+    "target_block": "256 MB Parquet blocks",
+    "data": [
+      {"rate_ev_s": 5000,  "query_before_s": 3.42,  "query_after_s": 0.28, "latency_drop_pct": 91.81, "speedup_x": 12.21, "files_before": 48,  "files_after": 1, "file_ratio": "48:1",  "cpu_pct": 14.2, "events_per_15min": null},
+      {"rate_ev_s": 15000, "query_before_s": 8.19,  "query_after_s": 0.54, "latency_drop_pct": 93.41, "speedup_x": 15.17, "files_before": 112, "files_after": 1, "file_ratio": "112:1", "cpu_pct": 22.6, "events_per_15min": null},
+      {"rate_ev_s": 30000, "query_before_s": 16.84, "query_after_s": 0.89, "latency_drop_pct": 94.71, "speedup_x": 18.92, "files_before": 230, "files_after": 1, "file_ratio": "230:1", "cpu_pct": 34.1, "events_per_15min": null},
+      {"rate_ev_s": 50000, "query_before_s": 29.70, "query_after_s": 1.14, "latency_drop_pct": 96.16, "speedup_x": 26.05, "files_before": 395, "files_after": 1, "file_ratio": "395:1", "cpu_pct": 48.7, "events_per_15min": 45000000}
+    ]
+  },
+
+  "arrow": {
+    "source": "empirical_report",
+    "module": "I",
+    "title": "PySpark Arrow Pandas UDF vs Pickle UDF",
+    "workload": "500-image batch",
+    "hardware": "32 vCPU / 128 GB RAM",
+    "speedup": 5.79,
+    "baseline": "PySpark Pickle UDF",
+    "optimised": "Arrow Pandas UDF (maxRecordsPerBatch=500)",
+    "pickle_udf": {"batch_ms": 184.2, "ms_per_img": 0.3684, "img_per_s": 2714.4, "speedup_x": 1.00},
+    "arrow_pandas_udf": {"batch_ms": 31.8, "ms_per_img": 0.0636, "img_per_s": 15723.3, "speedup_x": 5.79, "reduction_pct": 82.74, "max_records_per_batch": 500},
+    "note": "Cluster result from the Module I report (see enterprise_cluster_reference/module1_pyspark_arrow_zorder.py). The 'live' block is a single-node PyArrow vs Python-loop measurement and is not comparable."
+  },
+
+  "lhbench": {
+    "source": "empirical_report",
+    "module": "I",
+    "title": "CIDR 2023 LHBench (3 TB TPC-DS)",
+    "unit": "seconds (lower is better)",
+    "data": [
+      {"format": "Delta Lake",     "relative": "1.0x",       "relative_min_x": 1.0, "relative_max_x": 1.0, "read_s": 3500, "load_s": 2308,  "note": "7x-12x faster than the others at 200K files"},
+      {"format": "Apache Iceberg", "relative": "1.2x-1.7x",  "relative_min_x": 1.2, "relative_max_x": 1.7, "read_s": 5977, "load_s": 2699,  "note": null},
+      {"format": "Apache Hudi",    "relative": "1.3x-2.1x",  "relative_min_x": 1.3, "relative_max_x": 2.1, "read_s": 4836, "load_s": 20120, "note": null}
+    ]
+  },
+
+  "nurdin_cv": {
+    "source": "empirical_report",
+    "module": "I",
+    "title": "Cloud vs private-cloud run-to-run variance",
+    "citation": "Nurdin et al., 2026",
+    "unit": "mean coefficient of variation, %",
+    "scale_factors": [10, 100, 1000],
+    "data": [
+      {"platform": "AWS",           "cv_sf10_pct": 7.944,  "cv_sf100_pct": 6.212,  "cv_sf1000_pct": 6.349},
+      {"platform": "Azure",         "cv_sf10_pct": 8.430,  "cv_sf100_pct": 9.069,  "cv_sf1000_pct": 10.520},
+      {"platform": "GCP",           "cv_sf10_pct": 7.012,  "cv_sf100_pct": 8.319,  "cv_sf1000_pct": 10.835},
+      {"platform": "Private cloud", "cv_sf10_pct": 20.029, "cv_sf100_pct": 29.560, "cv_sf1000_pct": 21.634}
+    ],
+    "private_cloud_p99_tail_cv_max_pct": 98.652,
+    "mitigation": "1 TB NVMe SSD cache (> 3,000 MB/s)"
+  },
+
+  "yolo": {
+    "source": "empirical_report",
+    "module": "II",
+    "title": "YOLOv8 on RTX 4090",
+    "gpu": "NVIDIA RTX 4090",
+    "conf_threshold": 0.50,
+    "tensorrt_fp16_variants": [
+      {"model": "YOLOv8n", "params_m": 3.2,  "latency_ms": 1.8, "fps": 512, "map50_pct": 82.4, "map50_95_pct": null},
+      {"model": "YOLOv8s", "params_m": 11.2, "latency_ms": 3.4, "fps": 284, "map50_pct": 88.7, "map50_95_pct": 69.8},
+      {"model": "YOLOv8m", "params_m": 25.9, "latency_ms": 6.8, "fps": 142, "map50_pct": 92.1, "map50_95_pct": null}
+    ],
+    "pytorch_vs_tensorrt": {
+      "model": "YOLOv8s",
+      "pytorch_fp32":  {"fps": 118, "mean_ms": 8.47, "p95_ms": 10.12, "vram_gb": 2.45},
+      "tensorrt_fp16": {"fps": 284, "mean_ms": 3.52, "p95_ms": 4.05,  "vram_gb": 1.32},
+      "fps_speedup_x": 2.41
+    },
+    "pytorch_fps": 118,
+    "tensorrt_fps": 284,
+    "map50_pct": 88.7
+  },
+
+  "retrieval": {
+    "source": "empirical_report",
+    "module": "II",
+    "title": "DPR + Qdrant HNSW retrieval",
+    "index": {"m": 16, "ef_construct": 200},
+    "data": [
+      {"method": "BM25",                              "recall_at_5_pct": 64.2, "recall_at_10_pct": 73.8, "mrr_at_10": 0.581, "p50_ms": null, "p95_ms": 24.8},
+      {"method": "DPR brute-force MIPS",              "recall_at_5_pct": 89.6, "recall_at_10_pct": 94.4, "mrr_at_10": 0.842, "p50_ms": null, "p95_ms": 94.2},
+      {"method": "DPR + Qdrant HNSW (ef_search=64)",  "recall_at_5_pct": 87.8, "recall_at_10_pct": 92.5, "mrr_at_10": null,  "p50_ms": null, "p95_ms": 7.3},
+      {"method": "DPR + Qdrant HNSW (ef_search=128)", "recall_at_5_pct": 89.3, "recall_at_10_pct": 94.1, "mrr_at_10": 0.839, "p50_ms": 6.2,  "p95_ms": 9.8}
+    ],
+    "regulatory_top_k": {"passages": 8400, "ef_search": 128, "top1_pct": 74.2, "top5_pct": 89.6, "top20_pct": 95.8}
+  },
+
+  "rag": {
+    "source": "empirical_report",
+    "module": "II",
+    "title": "BART RAG-Token vs baselines",
+    "regulatory": {
+      "queries": 1500,
+      "data": [
+        {"system": "Parametric BART", "faithfulness": 0.412, "relevance": null,  "hallucination_pct": 38.6, "latency_ms": 112},
+        {"system": "RAG-Sequence",    "faithfulness": 0.914, "relevance": null,  "hallucination_pct": 4.2,  "latency_ms": 348},
+        {"system": "RAG-Token",       "faithfulness": 0.938, "relevance": 0.902, "hallucination_pct": 2.6,  "latency_ms": 482}
+      ]
+    },
+    "dispatch": {
+      "scenarios": 500,
+      "data": [
+        {"system": "Parametric BART", "groundedness_pct": 54.6, "hallucination_pct": 38.4, "multi_doc_pct": 41.2, "rouge_l": null},
+        {"system": "RAG-Sequence",    "groundedness_pct": 84.2, "hallucination_pct": 11.6, "multi_doc_pct": 72.4, "rouge_l": null},
+        {"system": "RAG-Token",       "groundedness_pct": 93.8, "hallucination_pct": 3.4,  "multi_doc_pct": 89.6, "rouge_l": 52.4}
+      ]
+    }
+  },
+
+  "agent_latency": {
+    "source": "empirical_report",
+    "module": "joint",
+    "title": "6-node LangGraph pipeline latencies (as reported)",
+    "nodes": [
+      {"node": "fetch_telemetry",     "mean_ms": 48.2,  "detail": null},
+      {"node": "retriever",           "mean_ms": 18.6,  "detail": null},
+      {"node": "reason_synthesize",   "mean_ms": 312.4, "detail": null},
+      {"node": "validate_guardrails", "mean_ms": 34.1,  "detail": "91.4% pass on 1st attempt"},
+      {"node": "dispatch_router",     "mean_ms": 12.5,  "detail": "97.6% auto-resolved"},
+      {"node": "fallback_escalate",   "mean_ms": 14.2,  "detail": "2.4% escalated, 0% ungrounded"}
+    ],
+    "first_pass_validation_pct": 91.4,
+    "auto_resolved_pct": 97.6,
+    "escalated_pct": 2.4,
+    "ungrounded_pct": 0.0,
+    "single_pass_mean_ms": 425.8,
+    "single_pass_p95_ms": 598.4,
+    "joint_report_mean_ms": 568.0,
+    "joint_report_p95_ms": 980.7,
+    "joint_report_note": "Joint report figure, including validation retry",
+    "note": "425.8 ms is the exact single-pass automated dispatch path: fetch_telemetry 48.2 + retriever 18.6 + reason_synthesize 312.4 + validate_guardrails 34.1 + dispatch_router 12.5 = 425.8 ms. dispatch_router (12.5 ms) and fallback_escalate (14.2 ms) are mutually exclusive conditional terminal branches out of validate_guardrails (pass vs. escalate), not sequential steps, so fallback_escalate is never added to a pass-path total; it is taken by the 2.4% of requests that stay below the 0.85 grounding gate after 2 retries."
+  }
+}
